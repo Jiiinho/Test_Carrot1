@@ -1,0 +1,1011 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ff6f0f">
+<title>당근 서울·경기 매물 검색</title>
+<style>
+:root{
+  --orange:#ff6f0f;
+  --orange2:#ff8a3d;
+  --bg:#f7f8fa;
+  --card:#fff;
+  --text:#212124;
+  --muted:#868b94;
+  --line:#e9ecef;
+  --good:#18794e;
+  --bad:#c92a2a;
+  --shadow:0 8px 28px rgba(0,0,0,.06);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR",Roboto,Arial,sans-serif;
+}
+.wrap{width:min(1120px,100%);margin:auto;padding:16px 14px 60px}
+.hero{
+  padding:24px 22px;
+  border-radius:22px;
+  color:#fff;
+  background:linear-gradient(135deg,var(--orange),var(--orange2));
+  box-shadow:var(--shadow);
+}
+.hero h1{margin:0 0 8px;font-size:27px}
+.hero p{margin:0;font-size:13px;line-height:1.65;opacity:.95}
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:18px;
+  margin-top:14px;
+  box-shadow:0 3px 14px rgba(0,0,0,.025);
+}
+.card h2{font-size:18px;margin:0 0 14px}
+.filters{
+  display:grid;
+  grid-template-columns:1fr 1.4fr 1.4fr;
+  gap:10px;
+}
+label{display:block;font-size:13px;font-weight:800;margin-bottom:7px}
+select,input{
+  width:100%;
+  height:48px;
+  border:1px solid #dfe3e7;
+  border-radius:12px;
+  background:#fff;
+  padding:0 13px;
+  font-size:15px;
+  outline:none;
+}
+select:focus,input:focus{
+  border-color:var(--orange);
+  box-shadow:0 0 0 3px rgba(255,111,15,.12);
+}
+.searchrow{
+  display:grid;
+  grid-template-columns:1fr 170px;
+  gap:10px;
+  margin-top:14px;
+}
+button{
+  border:0;
+  min-height:48px;
+  border-radius:12px;
+  font-size:14px;
+  font-weight:850;
+  cursor:pointer;
+}
+button:disabled{opacity:.55;cursor:not-allowed}
+.primary{background:var(--orange);color:#fff}
+.primary:hover:not(:disabled){background:#ea6409}
+.secondary{background:#f2f3f5;color:#333}
+.status{
+  margin-top:12px;
+  padding:11px 12px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:#f7f8fa;
+  color:#555;
+  font-size:12px;
+  line-height:1.6;
+}
+.status.ok{background:#f2fff7;border-color:#c9eed8;color:var(--good)}
+.status.err{background:#fff5f5;border-color:#ffc9c9;color:var(--bad)}
+.status.loading{background:#fff8f1;border-color:#ffd8b7;color:#9a4d00}
+
+.resultsHead{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:14px;
+}
+.resultsHead h2{margin:0}
+.resultsMeta{font-size:12px;color:var(--muted);text-align:right}
+.toolbar{
+  display:flex;
+  gap:8px;
+  align-items:center;
+  flex-wrap:wrap;
+  margin-bottom:14px;
+}
+.toolbar select{width:auto;min-width:130px;height:40px;font-size:13px}
+.toolbar button{min-height:40px;padding:0 14px;font-size:13px}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:14px;
+}
+.listing{
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:16px;
+  overflow:hidden;
+  transition:.15s transform,.15s box-shadow;
+  min-width:0;
+}
+.listing:hover{
+  transform:translateY(-2px);
+  box-shadow:0 9px 24px rgba(0,0,0,.08);
+}
+.thumbWrap{
+  width:100%;
+  aspect-ratio:1/1;
+  background:#f1f3f5;
+  overflow:hidden;
+  position:relative;
+}
+.thumb{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+.noimg{
+  width:100%;
+  height:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#adb5bd;
+  font-size:13px;
+}
+.badge{
+  position:absolute;
+  left:9px;
+  top:9px;
+  padding:5px 8px;
+  border-radius:999px;
+  background:rgba(0,0,0,.68);
+  color:#fff;
+  font-size:10px;
+  font-weight:800;
+}
+.body{padding:12px}
+.title{
+  font-size:14px;
+  font-weight:750;
+  line-height:1.45;
+  height:41px;
+  overflow:hidden;
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+}
+.price{
+  font-size:16px;
+  font-weight:900;
+  margin-top:8px;
+}
+.loc{
+  font-size:11px;
+  color:var(--muted);
+  margin-top:7px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.extra{
+  margin-top:8px;
+  padding-top:8px;
+  border-top:1px solid #f0f1f2;
+  color:#777;
+  font-size:10.5px;
+  line-height:1.5;
+  min-height:24px;
+}
+.openBtn{
+  width:100%;
+  margin-top:10px;
+  min-height:38px;
+  background:#f2f3f5;
+  color:#333;
+  border-radius:10px;
+  font-size:12px;
+}
+.empty{
+  padding:38px 16px;
+  text-align:center;
+  color:var(--muted);
+  border:1px dashed #d8dcdf;
+  border-radius:14px;
+  background:#fafbfc;
+  grid-column:1/-1;
+}
+.loader{
+  display:inline-block;
+  width:15px;height:15px;
+  border:2px solid rgba(255,111,15,.25);
+  border-top-color:var(--orange);
+  border-radius:50%;
+  animation:spin .75s linear infinite;
+  vertical-align:-3px;
+  margin-right:7px;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.note{
+  margin-top:12px;
+  font-size:11px;
+  line-height:1.6;
+  color:var(--muted);
+}
+.footer{
+  padding:13px 3px 0;
+  color:var(--muted);
+  font-size:10.5px;
+  line-height:1.65;
+}
+.hidden{display:none!important}
+@media(max-width:900px){
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:680px){
+  .filters{grid-template-columns:1fr}
+  .searchrow{grid-template-columns:1fr}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .hero h1{font-size:23px}
+  .card{padding:14px}
+  .resultsHead{align-items:flex-start;flex-direction:column}
+  .resultsMeta{text-align:left}
+}
+@media(max-width:390px){
+  .grid{grid-template-columns:1fr}
+  .thumbWrap{aspect-ratio:16/10}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section class="hero">
+  <h1>🥕 서울·경기 당근 매물 검색</h1>
+  <p>
+    대분류 → 중분류 → 소분류를 선택한 뒤 검색하면,
+    다른 페이지로 이동하지 않고 이 화면 아래에 공개 매물을 표시합니다.
+  </p>
+</section>
+
+<section class="card">
+  <h2>지역 / 검색어</h2>
+
+  <div class="filters">
+    <div>
+      <label for="province">대분류</label>
+      <select id="province" disabled>
+        <option>지역 데이터 불러오는 중...</option>
+      </select>
+    </div>
+
+    <div>
+      <label for="district">중분류 (구 / 시·군·구)</label>
+      <select id="district" disabled></select>
+    </div>
+
+    <div>
+      <label for="dong">소분류 (동 / 읍 / 면)</label>
+      <select id="dong" disabled></select>
+    </div>
+  </div>
+
+  <div class="searchrow">
+    <div>
+      <label for="keyword">검색어</label>
+      <input id="keyword" placeholder="예: 아이폰, 노트북, 자전거 (빈칸도 가능)" enterkeyhint="search">
+    </div>
+    <div style="align-self:end">
+      <button id="searchBtn" class="primary" style="width:100%" disabled>이 지역에서 검색</button>
+    </div>
+  </div>
+
+  <div id="status" class="status loading">
+    <span class="loader"></span>서울·경기 행정동 데이터를 준비하고 있습니다.
+  </div>
+
+  <div class="note">
+    지역 목록은 행정동 기준입니다. 당근의 공개 지역 검색 결과와 이름을 맞춰 실제 지역 ID를 자동 선택합니다.
+  </div>
+</section>
+
+<section id="resultsSection" class="card">
+  <div class="resultsHead">
+    <h2>매물</h2>
+    <div id="resultsMeta" class="resultsMeta">검색 전</div>
+  </div>
+
+  <div class="toolbar">
+    <select id="sortSelect">
+      <option value="default">기본 순서</option>
+      <option value="low">가격 낮은 순</option>
+      <option value="high">가격 높은 순</option>
+      <option value="favorite">관심 많은 순</option>
+    </select>
+    <button id="refreshBtn" class="secondary" disabled>다시 불러오기</button>
+  </div>
+
+  <div id="results" class="grid">
+    <div class="empty">지역을 선택하고 검색 버튼을 눌러주세요.</div>
+  </div>
+</section>
+
+<div class="footer">
+  공개 검색 결과만 읽습니다. 로그인·동네인증·채팅·찜·구매 기능은 다루지 않습니다.<br>
+  행정구역 데이터: mapcn-kr / 통계청 SGIS 기반(CC BY 4.0). 공개 매물 조회는 브라우저 CORS 제약 때문에
+  공개 읽기 프록시를 사용할 수 있으며, 계정 쿠키나 로그인 정보는 전송하지 않습니다.
+</div>
+
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const DATA_BASE =
+    "https://cdn.jsdelivr.net/gh/DevMinGeonPark/mapcn-kr@main/data";
+
+  const DAANGN_BASE = "https://www.daangn.com";
+
+  // 단일 HTML에서 당근 공개 데이터를 읽기 위한 CORS 읽기 프록시 후보.
+  // 계정 쿠키/토큰은 보내지 않고, 공개 URL만 전달합니다.
+  const PROXIES = [
+    {
+      name: "Jina Reader",
+      make: url => "https://r.jina.ai/" + url,
+      parse: async res => extractJsonFromText(await res.text())
+    },
+    {
+      name: "AllOrigins",
+      make: url => "https://api.allorigins.win/raw?url=" + encodeURIComponent(url),
+      parse: async res => {
+        const text = await res.text();
+        try { return JSON.parse(text); }
+        catch { return extractJsonFromText(text); }
+      }
+    }
+  ];
+
+  const $ = id => document.getElementById(id);
+
+  const province = $("province");
+  const district = $("district");
+  const dong = $("dong");
+  const keyword = $("keyword");
+  const searchBtn = $("searchBtn");
+  const status = $("status");
+  const results = $("results");
+  const resultsMeta = $("resultsMeta");
+  const sortSelect = $("sortSelect");
+  const refreshBtn = $("refreshBtn");
+
+  let sggFeatures = [];
+  let emdFeatures = [];
+  let currentItems = [];
+  let lastSearch = null;
+
+  const PROVINCES = {
+    "11": "서울특별시",
+    "41": "경기도"
+  };
+
+  function setStatus(message, type="") {
+    status.className = "status" + (type ? " " + type : "");
+    status.innerHTML = "";
+
+    if (type === "loading") {
+      const spin = document.createElement("span");
+      spin.className = "loader";
+      status.appendChild(spin);
+    }
+
+    status.appendChild(document.createTextNode(message));
+  }
+
+  function escapeHtml(s) {
+    return String(s ?? "")
+      .replaceAll("&","&amp;")
+      .replaceAll("<","&lt;")
+      .replaceAll(">","&gt;")
+      .replaceAll('"',"&quot;")
+      .replaceAll("'","&#039;");
+  }
+
+  function normalize(s) {
+    return String(s ?? "")
+      .replace(/\s+/g, "")
+      .replace(/특별시|광역시/g, "")
+      .trim();
+  }
+
+  function priceNumber(v) {
+    if (typeof v === "number") return Number.isFinite(v) ? v : 0;
+    if (v == null) return 0;
+    const n = Number(String(v).replace(/[^\d.-]/g,""));
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  function priceText(v) {
+    const n = priceNumber(v);
+    if (!n) return "나눔 / 가격없음";
+    return n.toLocaleString("ko-KR") + "원";
+  }
+
+  function absoluteUrl(v) {
+    if (!v) return "";
+    try { return new URL(v, DAANGN_BASE).href; }
+    catch { return ""; }
+  }
+
+  function firstImage(a) {
+    return (
+      a.thumbnail ||
+      a.imageUrl ||
+      a.image_url ||
+      (Array.isArray(a.images) ? a.images[0] : "") ||
+      ""
+    );
+  }
+
+  // Reader가 JSON 앞뒤에 안내 문구를 붙여도 내부 JSON을 찾아냅니다.
+  function extractJsonFromText(text) {
+    const t = String(text ?? "").trim();
+
+    try { return JSON.parse(t); } catch {}
+
+    const starts = [];
+    for (let i=0; i<t.length; i++) {
+      if (t[i] === "{" || t[i] === "[") starts.push(i);
+    }
+
+    for (const start of starts) {
+      const open = t[start];
+      const close = open === "{" ? "}" : "]";
+      let depth = 0;
+      let inString = false;
+      let escaped = false;
+
+      for (let i=start; i<t.length; i++) {
+        const c = t[i];
+
+        if (inString) {
+          if (escaped) escaped = false;
+          else if (c === "\\") escaped = true;
+          else if (c === '"') inString = false;
+          continue;
+        }
+
+        if (c === '"') {
+          inString = true;
+          continue;
+        }
+
+        if (c === open) depth++;
+        else if (c === close) {
+          depth--;
+          if (depth === 0) {
+            const candidate = t.slice(start, i+1);
+            try { return JSON.parse(candidate); } catch {}
+            break;
+          }
+        }
+      }
+    }
+
+    throw new Error("JSON 응답을 해석하지 못했습니다.");
+  }
+
+  async function fetchPublicJson(targetUrl) {
+    const errors = [];
+
+    for (const proxy of PROXIES) {
+      try {
+        const res = await fetch(proxy.make(targetUrl), {
+          method: "GET",
+          cache: "no-store"
+        });
+
+        if (!res.ok) throw new Error("HTTP " + res.status);
+
+        const data = await proxy.parse(res);
+        if (data && typeof data === "object") {
+          return { data, proxy: proxy.name };
+        }
+
+        throw new Error("응답 형식 오류");
+      } catch (e) {
+        errors.push(proxy.name + ": " + (e?.message || e));
+      }
+    }
+
+    throw new Error(errors.join(" / "));
+  }
+
+  async function loadAdminData() {
+    setStatus("서울·경기 행정동 데이터를 준비하고 있습니다.", "loading");
+
+    const [sggRes, emdRes] = await Promise.all([
+      fetch(DATA_BASE + "/sgg.json", {cache:"force-cache"}),
+      fetch(DATA_BASE + "/emd.json", {cache:"force-cache"})
+    ]);
+
+    if (!sggRes.ok || !emdRes.ok) {
+      throw new Error("행정동 데이터 다운로드 실패");
+    }
+
+    const [sggJson, emdJson] = await Promise.all([
+      sggRes.json(),
+      emdRes.json()
+    ]);
+
+    sggFeatures = (sggJson.features || [])
+      .filter(f => PROVINCES[f?.properties?.sido]);
+
+    emdFeatures = (emdJson.features || [])
+      .filter(f => PROVINCES[f?.properties?.sido]);
+
+    if (!sggFeatures.length || !emdFeatures.length) {
+      throw new Error("서울·경기 행정동 데이터를 찾지 못했습니다.");
+    }
+
+    fillProvince();
+    setStatus(
+      "지역 준비 완료 — 서울 또는 경기를 선택한 뒤 구/시·군·구와 동을 선택하세요.",
+      "ok"
+    );
+
+    searchBtn.disabled = false;
+  }
+
+  function fillProvince() {
+    province.innerHTML = "";
+
+    for (const [code, name] of Object.entries(PROVINCES)) {
+      const o = document.createElement("option");
+      o.value = code;
+      o.textContent = name === "서울특별시" ? "서울" : "경기";
+      province.appendChild(o);
+    }
+
+    province.disabled = false;
+    district.disabled = false;
+    dong.disabled = false;
+
+    province.value = "11";
+    fillDistrict();
+  }
+
+  function fillDistrict() {
+    const sido = province.value;
+
+    const list = sggFeatures
+      .filter(f => f.properties.sido === sido)
+      .map(f => ({
+        code: String(f.properties.sgg),
+        name: String(f.properties.sggnm)
+      }))
+      .sort((a,b) => a.name.localeCompare(b.name, "ko"));
+
+    district.innerHTML = "";
+
+    for (const item of list) {
+      const o = document.createElement("option");
+      o.value = item.code;
+      o.textContent = item.name;
+      district.appendChild(o);
+    }
+
+    fillDong();
+  }
+
+  function fillDong() {
+    const sgg = district.value;
+
+    const list = emdFeatures
+      .filter(f => String(f.properties.sgg) === sgg)
+      .map(f => ({
+        code: String(f.properties.adm_cd2 || ""),
+        name: String(f.properties.dong || "")
+      }))
+      .filter(x => x.name)
+      .sort((a,b) => a.name.localeCompare(b.name, "ko"));
+
+    dong.innerHTML = "";
+
+    for (const item of list) {
+      const o = document.createElement("option");
+      o.value = item.code;
+      o.textContent = item.name;
+      dong.appendChild(o);
+    }
+  }
+
+  function selectedContext() {
+    return {
+      sidoCode: province.value,
+      sido: PROVINCES[province.value],
+      sggCode: district.value,
+      sgg: district.options[district.selectedIndex]?.textContent || "",
+      dongCode: dong.value,
+      dong: dong.options[dong.selectedIndex]?.textContent || ""
+    };
+  }
+
+  function flattenObjects(root) {
+    const out = [];
+    const seen = new Set();
+
+    function walk(v) {
+      if (!v || typeof v !== "object") return;
+      if (seen.has(v)) return;
+      seen.add(v);
+
+      if (!Array.isArray(v)) out.push(v);
+
+      if (Array.isArray(v)) {
+        for (const x of v) walk(x);
+      } else {
+        for (const x of Object.values(v)) walk(x);
+      }
+    }
+
+    walk(root);
+    return out;
+  }
+
+  function regionCandidateText(x) {
+    return [
+      x.name1, x.name2, x.name3, x.name4,
+      x.name, x.fullName, x.full_name
+    ].filter(Boolean).join(" ");
+  }
+
+  function scoreRegionCandidate(x, ctx) {
+    const text = normalize(regionCandidateText(x));
+    const name = normalize(x.name);
+    const dongName = normalize(ctx.dong);
+
+    let score = 0;
+
+    if (name === dongName) score += 120;
+    else if (name.includes(dongName) || dongName.includes(name)) score += 60;
+
+    if (text.includes(normalize(ctx.sido))) score += 80;
+
+    // "용인시 수지구" 같은 이름도 토큰별로 비교
+    const parentTokens = ctx.sgg.split(/\s+/).filter(Boolean);
+    for (const token of parentTokens) {
+      if (text.includes(normalize(token))) score += 45;
+    }
+
+    const depth = Number(x.depth);
+    if (depth >= 3) score += 8;
+
+    if (x.id != null && x.name) score += 5;
+
+    return score;
+  }
+
+  async function resolveDaangnRegion(ctx) {
+    const target =
+      DAANGN_BASE +
+      "/kr/api/v1/regions/keyword?keyword=" +
+      encodeURIComponent(ctx.dong);
+
+    const {data, proxy} = await fetchPublicJson(target);
+
+    let locations = Array.isArray(data?.locations) ? data.locations : null;
+
+    if (!locations) {
+      const all = flattenObjects(data);
+      locations = all.filter(x =>
+        x &&
+        x.id != null &&
+        typeof x.name === "string" &&
+        (
+          x.name1 != null ||
+          x.name2 != null ||
+          x.name3 != null ||
+          x.depth != null
+        )
+      );
+    }
+
+    if (!locations?.length) {
+      throw new Error("'" + ctx.dong + "'의 당근 지역 후보를 찾지 못했습니다.");
+    }
+
+    const ranked = locations
+      .map(x => ({x, score:scoreRegionCandidate(x, ctx)}))
+      .sort((a,b) => b.score - a.score);
+
+    const chosen = ranked[0]?.x;
+
+    if (!chosen?.id || !chosen?.name) {
+      throw new Error("당근 지역 ID를 결정하지 못했습니다.");
+    }
+
+    return {
+      item: chosen,
+      slug: chosen.name + "-" + chosen.id,
+      proxy,
+      score: ranked[0].score
+    };
+  }
+
+  function findFleamarketArticles(data) {
+    if (Array.isArray(data?.allPage?.fleamarketArticles)) {
+      return data.allPage.fleamarketArticles;
+    }
+
+    if (Array.isArray(data?.fleamarketArticles)) {
+      return data.fleamarketArticles;
+    }
+
+    const seen = new Set();
+
+    function walk(v) {
+      if (!v || typeof v !== "object") return null;
+      if (seen.has(v)) return null;
+      seen.add(v);
+
+      if (
+        !Array.isArray(v) &&
+        Array.isArray(v.fleamarketArticles)
+      ) {
+        return v.fleamarketArticles;
+      }
+
+      const values = Array.isArray(v) ? v : Object.values(v);
+
+      for (const child of values) {
+        const found = walk(child);
+        if (found) return found;
+      }
+
+      return null;
+    }
+
+    return walk(data) || [];
+  }
+
+  async function searchListings() {
+    const ctx = selectedContext();
+
+    if (!ctx.dong) {
+      setStatus("소분류 지역을 선택하세요.", "err");
+      return;
+    }
+
+    searchBtn.disabled = true;
+    refreshBtn.disabled = true;
+    results.innerHTML =
+      '<div class="empty"><span class="loader"></span>지역을 확인하고 매물을 불러오는 중입니다...</div>';
+    resultsMeta.textContent = "조회 중";
+
+    try {
+      setStatus(
+        `${ctx.sido} ${ctx.sgg} ${ctx.dong}의 당근 지역 ID를 확인하고 있습니다.`,
+        "loading"
+      );
+
+      const resolved = await resolveDaangnRegion(ctx);
+
+      const params = new URLSearchParams();
+      params.set("in", resolved.slug);
+
+      const q = keyword.value.trim();
+      if (q) params.set("search", q);
+
+      params.set("only_on_sale", "true");
+      params.set("_data", "routes/kr.buy-sell._index");
+
+      const source =
+        DAANGN_BASE + "/kr/buy-sell/all/?" + params.toString();
+
+      setStatus(
+        `적용 지역: ${regionCandidateText(resolved.item) || resolved.item.name} · 매물을 불러오는 중입니다.`,
+        "loading"
+      );
+
+      const response = await fetchPublicJson(source);
+      let articles = findFleamarketArticles(response.data);
+
+      // 같은 객체가 중첩되어 보일 경우 URL/ID 기준 중복 제거
+      const seen = new Set();
+      articles = articles.filter(a => {
+        const key = String(a?.id || a?.href || a?.webUrl || a?.title || "");
+        if (!key || seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
+
+      currentItems = articles.map(a => ({
+        raw:a,
+        id:a.id || "",
+        title:a.title || "제목 없음",
+        price:priceNumber(a.price),
+        location:
+          a.locationName ||
+          a.region?.name ||
+          regionCandidateText(a.region || {}) ||
+          resolved.item.name,
+        url:absoluteUrl(a.href || a.webUrl),
+        image:absoluteUrl(firstImage(a)),
+        status:a.status || "",
+        seller:a.user?.nickname || "",
+        manner:a.user?.score,
+        chat:Number(a.chatCount || a.commentCount || 0),
+        favorite:Number(a.favoriteCount || 0),
+        posted:a.createdAt || a.boostedAt || ""
+      }));
+
+      lastSearch = {ctx, resolved, source};
+
+      renderItems();
+
+      const effective = regionCandidateText(resolved.item) || resolved.item.name;
+      setStatus(
+        `검색 완료 · 적용 지역: ${effective} · ${currentItems.length}건 표시 · ${response.proxy} 사용`,
+        "ok"
+      );
+
+      resultsMeta.textContent =
+        `${ctx.sido} ${ctx.sgg} ${ctx.dong}` +
+        (q ? ` · "${q}"` : "") +
+        ` · ${currentItems.length}건`;
+
+      refreshBtn.disabled = false;
+
+      document.getElementById("resultsSection")
+        .scrollIntoView({behavior:"smooth", block:"start"});
+
+    } catch (e) {
+      currentItems = [];
+      results.innerHTML =
+        `<div class="empty">
+          매물을 불러오지 못했습니다.<br><br>
+          <small>${escapeHtml(e?.message || e)}</small><br><br>
+          <small>
+            단일 HTML은 브라우저 CORS 제약 때문에 공개 읽기 프록시에 의존합니다.
+            프록시가 일시적으로 차단되거나 당근의 공개 데이터 구조가 변경된 경우 다시 시도해 주세요.
+          </small>
+        </div>`;
+
+      resultsMeta.textContent = "조회 실패";
+      setStatus("매물 조회 실패: " + (e?.message || e), "err");
+      refreshBtn.disabled = false;
+    } finally {
+      searchBtn.disabled = false;
+    }
+  }
+
+  function sortedItems() {
+    const arr = [...currentItems];
+
+    switch (sortSelect.value) {
+      case "low":
+        arr.sort((a,b) => a.price - b.price);
+        break;
+      case "high":
+        arr.sort((a,b) => b.price - a.price);
+        break;
+      case "favorite":
+        arr.sort((a,b) => b.favorite - a.favorite);
+        break;
+    }
+
+    return arr;
+  }
+
+  function renderItems() {
+    const arr = sortedItems();
+
+    if (!arr.length) {
+      results.innerHTML =
+        '<div class="empty">현재 조건에서 표시할 공개 매물이 없습니다.</div>';
+      return;
+    }
+
+    results.innerHTML = "";
+
+    for (const item of arr) {
+      const card = document.createElement("article");
+      card.className = "listing";
+
+      const thumbWrap = document.createElement("div");
+      thumbWrap.className = "thumbWrap";
+
+      if (item.image) {
+        const img = document.createElement("img");
+        img.className = "thumb";
+        img.loading = "lazy";
+        img.referrerPolicy = "no-referrer";
+        img.alt = item.title;
+        img.src = item.image;
+        img.onerror = () => {
+          thumbWrap.innerHTML = '<div class="noimg">이미지 없음</div>';
+        };
+        thumbWrap.appendChild(img);
+      } else {
+        thumbWrap.innerHTML = '<div class="noimg">이미지 없음</div>';
+      }
+
+      if (item.status && item.status !== "Ongoing") {
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = item.status === "Closed" ? "거래완료" : item.status;
+        thumbWrap.appendChild(badge);
+      }
+
+      const body = document.createElement("div");
+      body.className = "body";
+
+      const title = document.createElement("div");
+      title.className = "title";
+      title.textContent = item.title;
+
+      const price = document.createElement("div");
+      price.className = "price";
+      price.textContent = priceText(item.price);
+
+      const loc = document.createElement("div");
+      loc.className = "loc";
+      loc.textContent = item.location || "지역 정보 없음";
+
+      const extra = document.createElement("div");
+      extra.className = "extra";
+
+      const details = [];
+      if (item.seller) details.push("판매자 " + item.seller);
+      if (Number.isFinite(Number(item.manner))) {
+        details.push("매너 " + Number(item.manner).toFixed(1));
+      }
+      if (item.chat) details.push("채팅 " + item.chat);
+      if (item.favorite) details.push("관심 " + item.favorite);
+
+      extra.textContent = details.join(" · ") || "공개 추가정보 없음";
+
+      const open = document.createElement("button");
+      open.className = "openBtn";
+      open.textContent = item.url ? "매물 상세 보기" : "상세 링크 없음";
+      open.disabled = !item.url;
+
+      if (item.url) {
+        open.addEventListener("click", () => {
+          window.open(item.url, "_blank", "noopener,noreferrer");
+        });
+      }
+
+      body.append(title, price, loc, extra, open);
+      card.append(thumbWrap, body);
+      results.appendChild(card);
+    }
+  }
+
+  province.addEventListener("change", fillDistrict);
+  district.addEventListener("change", fillDong);
+  searchBtn.addEventListener("click", searchListings);
+  refreshBtn.addEventListener("click", searchListings);
+  sortSelect.addEventListener("change", renderItems);
+
+  keyword.addEventListener("keydown", e => {
+    if (e.key === "Enter" && !searchBtn.disabled) searchListings();
+  });
+
+  loadAdminData().catch(e => {
+    setStatus(
+      "지역 목록을 불러오지 못했습니다: " + (e?.message || e) +
+      " · 인터넷 연결 후 다시 열어주세요.",
+      "err"
+    );
+    province.disabled = true;
+    district.disabled = true;
+    dong.disabled = true;
+    searchBtn.disabled = true;
+  });
+})();
+</script>
+</body>
+</html>
